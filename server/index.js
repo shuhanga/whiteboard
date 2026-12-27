@@ -163,6 +163,18 @@ wss.on('connection', (ws, req, session) => {
       return;
     }
 
+    if (message.type === 'live-pdf-view') {
+      if (!member.canAnnotate) return;
+      const pdfId = typeof message.pdfId === 'string' ? message.pdfId.slice(0, 100) : '';
+      if (!pdfId) return;
+      const payload = { type: 'live-pdf-view', pdfId };
+      for (const key of ['left', 'top', 'width', 'height']) {
+        if (typeof message[key] === 'string' && message[key].length <= 80) payload[key] = message[key];
+      }
+      broadcast(room, payload, member);
+      return;
+    }
+
     if (message.type === 'live-object') {
       if (!member.canAnnotate) return;
       const id = typeof message.id === 'string' ? message.id.slice(0, 100) : '';
