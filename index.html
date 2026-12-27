@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Whiteboard · 在线画板</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f6fa;--panel:#fff;--ink:#202637;--muted:#8992a5;--line:#e8ebf1;--accent:#5b6cf9;--shadow:0 8px 28px #24304b12}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px Inter,"Noto Sans SC",sans-serif;overflow:hidden}
+button,input{font:inherit}button{border:0;cursor:pointer;color:inherit}.app{height:100vh;display:flex;flex-direction:column}
+.topbar{height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 20px;gap:16px;z-index:10}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;white-space:nowrap}.logo{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#7182ff,#9c6cf7);display:grid;place-items:center;color:white;font-size:18px}
+.file-name{border:1px solid transparent;background:transparent;padding:8px 10px;border-radius:8px;width:190px;color:#667085}.file-name:focus{outline:0;border-color:#d9ddff;background:#fafaff}
+.top-actions{display:flex;gap:8px;margin-left:auto}.btn{background:#f4f5f9;border:1px solid #eceef4;border-radius:9px;padding:9px 12px;font-size:13px;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}.btn:hover{background:#eceeff}.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}.btn.primary:hover{background:#4959e8}.btn:disabled{opacity:.4;cursor:not-allowed}
+.workspace{flex:1;min-height:0;display:flex}.sidebar{width:76px;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:14px 8px;gap:7px;z-index:5}
+.tool{width:54px;height:52px;border-radius:11px;background:transparent;color:#687187;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10px}.tool .ico{font-size:19px;line-height:20px}.tool:hover{background:#f3f4fa}.tool.active{background:#eef0ff;color:var(--accent);font-weight:600}
+.sep{width:38px;height:1px;background:var(--line);margin:5px 0}
+.stage-wrap{position:relative;flex:1;overflow:hidden;background-color:#f3f5f9;background-image:radial-gradient(#d6dbe6 1px,transparent 1px);background-size:22px 22px}
+#board{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.rightbar{width:250px;background:#fff;border-left:1px solid var(--line);padding:20px 17px;overflow:auto}
+.panel-title{font-size:13px;font-weight:700;margin:0 0 16px}.section{margin-bottom:23px}.field-label{display:block;color:#7d879b;font-size:12px;margin-bottom:10px}.colors{display:grid;grid-template-columns:repeat(6,1fr);gap:9px}.swatch{width:27px;height:27px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #dfe3eb}.swatch.selected{box-shadow:0 0 0 2px var(--accent)}.custom-color{width:100%;height:35px;border:1px solid var(--line);border-radius:8px;margin-top:12px;background:#fff;padding:3px}
+input[type=range]{width:100%;accent-color:var(--accent)}.range-row{display:flex;justify-content:space-between;font-size:12px;color:#7d879b;margin-bottom:8px}
+.hint{color:#929bad;font-size:11px;line-height:1.7}.statusbar{height:34px;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;padding:0 16px;color:#8992a5;font-size:11px;gap:18px}.statusbar .right{margin-left:auto}
+.zoom-controls{position:absolute;bottom:18px;left:18px;display:flex;gap:5px;background:#fff;padding:5px;border-radius:10px;box-shadow:var(--shadow);z-index:3}.zoom-controls button{width:31px;height:29px;background:#fff;border-radius:6px}.zoom-controls button:hover{background:#f0f1f8}.zoom-label{min-width:48px;text-align:center;align-self:center;font-size:12px;color:#687187}
+.pdf-window{position:absolute;left:18%;top:12%;width:min(660px,72%);height:min(760px,78%);background:white;border:1px solid #dfe3ec;border-radius:12px;box-shadow:0 18px 60px #1d294333;z-index:4;display:flex;flex-direction:column;resize:both;overflow:hidden;min-width:300px;min-height:260px}
+.pdf-head{height:42px;background:#fbfbfd;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 12px;gap:8px;cursor:move;flex-shrink:0}.pdf-title{font-weight:600;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.pdf-head button{background:transparent;color:#737d91;padding:5px 8px;border-radius:6px}.pdf-head button:hover{background:#eceef5}
+.pdf-controls{height:38px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:12px;flex-shrink:0;font-size:12px;color:#6c7588}.pdf-controls button{background:#f1f2f6;border-radius:6px;padding:5px 10px}.pdf-body{flex:1;overflow:auto;background:#e9ebf0;display:flex;justify-content:center;align-items:flex-start;padding:18px;position:relative}.pdf-page-wrap{position:relative;box-shadow:0 3px 12px #17203325;background:white;line-height:0}.pdf-page-wrap canvas{display:block;max-width:none}.pdf-ink{position:absolute;inset:0;touch-action:none;cursor:crosshair}
+.toast{position:fixed;bottom:55px;left:50%;transform:translateX(-50%);background:#202637;color:#fff;padding:10px 16px;border-radius:9px;z-index:30;box-shadow:var(--shadow);font-size:12px;opacity:0;pointer-events:none;transition:opacity .2s}.toast.show{opacity:1}
+.empty-note{position:absolute;inset:0;display:grid;place-items:center;color:#a1a9b8;pointer-events:none;text-align:center;line-height:2}.empty-note b{color:#778197}
+@media(max-width:850px){.rightbar{width:205px}.topbar{padding:0 10px;gap:6px}.file-name{width:120px}.btn{padding:8px}.btn .txt{display:none}}
+@media(max-width:620px){.rightbar{display:none}.sidebar{width:62px}.tool{width:48px}.topbar{height:56px}.brand span:last-child{display:none}}
+</style>
+</head>
+<body><div class="app">
+<header class="topbar">
+ <div class="brand"><div class="logo">✎</div><span>Whiteboard</span></div>
+ <input class="file-name" id="boardName" value="未命名画板" aria-label="画板名称">
+ <div class="top-actions">
+  <button class="btn" id="undo" title="撤销 Ctrl+Z">↶ <span class="txt">撤销</span></button><button class="btn" id="redo" title="重做 Ctrl+Y">↷ <span class="txt">重做</span></button>
+  <button class="btn" id="importBoard">⇧ <span class="txt">导入工程</span></button><button class="btn" id="exportBoard">⇩ <span class="txt">导出工程</span></button>
+  <button class="btn primary" id="exportPng">↓ <span class="txt">导出 PNG</span></button>
+ </div>
+</header>
+<div class="workspace">
+ <aside class="sidebar">
+  <button class="tool active" data-tool="select"><span class="ico">↖</span>选择</button>
+  <button class="tool" data-tool="pen"><span class="ico">✎</span>画笔</button>
+  <button class="tool" data-tool="eraser"><span class="ico">⌫</span>橡皮擦</button>
+  <button class="tool" data-tool="line"><span class="ico">／</span>直线</button>
+  <button class="tool" data-tool="rect"><span class="ico">▱</span>矩形</button>
+  <button class="tool" data-tool="circle"><span class="ico">◯</span>圆形</button>
+  <div class="sep"></div>
+  <button class="tool" id="addImage"><span class="ico">▧</span>图片</button>
+  <button class="tool" id="addPdf"><span class="ico">▤</span>PDF窗口</button>
+  <div class="sep"></div>
+  <button class="tool" id="clearBoard"><span class="ico">⌧</span>清空</button>
+  <input type="file" id="imageInput" accept="image/*" hidden><input type="file" id="pdfInput" accept="application/pdf" hidden><input type="file" id="projectInput" accept=".wboard,.json,application/json" hidden>
+ </aside>
+ <main class="stage-wrap" id="stageWrap"><canvas id="board"></canvas><div class="empty-note" id="emptyNote"><div><div style="font-size:34px">✧</div><b>从这里开始创作</b><br>选择画笔开始绘画，或导入图片 / PDF</div></div>
+  <div class="zoom-controls"><button id="zoomOut">−</button><span class="zoom-label" id="zoomLabel">100%</span><button id="zoomIn">＋</button><button id="zoomReset" title="适应画布">⌂</button></div>
+ </main>
+ <aside class="rightbar">
+  <h3 class="panel-title">工具属性</h3>
+  <div class="section"><label class="field-label">笔迹颜色</label><div class="colors" id="colors"></div><input class="custom-color" type="color" id="customColor" value="#202637"></div>
+  <div class="section"><div class="range-row"><label>笔迹粗细</label><b id="sizeValue">4 px</b></div><input type="range" id="brushSize" min="1" max="40" value="4"></div>
+  <div class="section"><div class="range-row"><label>画布缩放</label><b id="zoomValue">100%</b></div><input type="range" id="zoomRange" min="25" max="200" value="100" step="5"></div>
+  <div class="section"><label class="field-label">使用提示</label><p class="hint">• 画笔：在画布上按住拖动<br>• 选择：点击对象后可移动、缩放、旋转<br>• 空格 + 拖动：平移画布<br>• Ctrl + Z / Ctrl + Y：撤销 / 重做<br>• 图片支持拖入画布<br>• PDF 以独立窗口打开，可在页面上批注</p></div>
+  <div class="section"><label class="field-label">工程保存</label><p class="hint">导出 .wboard 文件会保留画布笔迹、图片和 PDF 文档。工程文件保存在本地，不会自动上传服务器。</p></div>
+ </aside>
+</div>
+<footer class="statusbar"><span id="status">就绪</span><span>画布 · 无限延展工作区</span><span class="right" id="coords">X: — Y: —</span></footer>
+</div><div class="toast" id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id), canvas=new fabric.Canvas('board',{backgroundColor:'#ffffff',selection:true,preserveObjectStacking:true});
+const colors=['#202637','#ef4444','#f97316','#eab308','#22a06b','#0ea5e9','#3b82f6','#6366f1','#8b5cf6','#ec4899','#ffffff','#94a3b8'];
+let tool='select',color='#202637',size=4,zoom=1,space=false,drawing=false,start=null,temp=null,history=[],historyIndex=-1,suppress=false,pdfs=[],pdfCounter=0;
+const stage=$('stageWrap');
+function resize(){const r=stage.getBoundingClientRect();canvas.setWidth(r.width);canvas.setHeight(r.height);canvas.calcOffset();canvas.requestRenderAll()}
+new ResizeObserver(resize).observe(stage);resize();
+function toast(s){const t=$('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
+function status(s){$('status').textContent=s}
+function setTool(t){tool=t;document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===t));canvas.isDrawingMode=t==='pen'||t==='eraser';canvas.selection=t==='select';canvas.defaultCursor=t==='select'?'default':'crosshair';canvas.freeDrawingBrush.color=t==='eraser'?'rgba(255,255,255,1)':color;canvas.freeDrawingBrush.width=t==='eraser'?size*4:size;if(t==='eraser'){canvas.freeDrawingBrush.globalCompositeOperation='destination-out'}else{canvas.freeDrawingBrush.globalCompositeOperation='source-over'} }
+function saveHistory(){if(suppress)return;const json=canvas.toJSON(['selectable','evented']);history=history.slice(0,historyIndex+1);history.push(JSON.stringify(json));if(history.length>60)history.shift();historyIndex=history.length-1;updateHistoryButtons();$('emptyNote').style.display=canvas.getObjects().length?'none':'grid'}
+function updateHistoryButtons(){$('undo').disabled=historyIndex<=0;$('redo').disabled=historyIndex>=history.length-1}
+function restore(i){if(i<0||i>=history.length)return;historyIndex=i;suppress=true;canvas.loadFromJSON(JSON.parse(history[i]),()=>{canvas.renderAll();suppress=false;updateHistoryButtons();$('emptyNote').style.display=canvas.getObjects().length?'none':'grid'})}
+function setZoom(z,center){z=Math.max(.25,Math.min(3,z));const p=center||new fabric.Point(canvas.width/2,canvas.height/2);canvas.zoomToPoint(p,z);zoom=z;$('zoomLabel').textContent=Math.round(z*100)+'%';$('zoomValue').textContent=Math.round(z*100)+'%';$('zoomRange').value=Math.round(z*100)}
+function addImageData(data){fabric.Image.fromURL(data,img=>{const maxW=canvas.width*.55,maxH=canvas.height*.65,scale=Math.min(maxW/img.width,maxH/img.height,1);img.set({left:canvas.width/2,top:canvas.height/2,originX:'center',originY:'center',scaleX:scale,scaleY:scale,cornerStyle:'circle',transparentCorners:false});canvas.add(img);canvas.setActiveObject(img);canvas.requestRenderAll();saveHistory();$('emptyNote').style.display='none'},{crossOrigin:'anonymous'})}
+function readFile(file,cb){const reader=new FileReader();reader.onload=()=>cb(reader.result);reader.readAsDataURL(file)}
+function addPdfWindow(data,name,annotations){const id='pdf'+(++pdfCounter),win=document.createElement('section');win.className='pdf-window';win.dataset.id=id;win.innerHTML='<div class="pdf-head"><span>▤</span><span class="pdf-title"></span><button class="prev" title="上一页">‹</button><button class="next" title="下一页">›</button><button class="close" title="关闭">✕</button></div><div class="pdf-controls"><button class="minus">−</button><span class="page-label">1 / 1</span><button class="plus">＋</button><span class="pdf-scale">100%</span></div><div class="pdf-body"><div class="pdf-page-wrap"><canvas class="pdf-page"></canvas><canvas class="pdf-ink"></canvas></div></div>';
+stage.appendChild(win);win.querySelector('.pdf-title').textContent=name;
+const head=win.querySelector('.pdf-head');let drag=null;head.addEventListener('pointerdown',e=>{if(e.target.tagName==='BUTTON')return;drag={x:e.clientX-win.offsetLeft,y:e.clientY-win.offsetTop};head.setPointerCapture(e.pointerId)});head.addEventListener('pointermove',e=>{if(drag){win.style.left=(e.clientX-drag.x)+'px';win.style.top=(e.clientY-drag.y)+'px'}});head.addEventListener('pointerup',()=>drag=null);
+win.querySelector('.close').onclick=()=>{win.remove();pdfs=pdfs.filter(p=>p.id!==id)};
+const body=win.querySelector('.pdf-body'),pageCanvas=win.querySelector('.pdf-page'),ink=win.querySelector('.pdf-ink'),ctx=ink.getContext('2d');let pdf=null,page=1,scale=1,strokes=annotations||[],active=false,last=null;
+const render=async()=>{const pg=await pdf.getPage(page),vp=pg.getViewport({scale:scale*1.35});pageCanvas.width=vp.width;pageCanvas.height=vp.height;ink.width=vp.width;ink.height=vp.height;win.querySelector('.pdf-page-wrap').style.width=vp.width+'px';win.querySelector('.pdf-page-wrap').style.height=vp.height+'px';await pg.render({canvasContext:pageCanvas.getContext('2d'),viewport:vp}).promise;drawInk();win.querySelector('.page-label').textContent=page+' / '+pdf.numPages;win.querySelector('.pdf-scale').textContent=Math.round(scale*100)+'%';};
+function drawInk(){ctx.clearRect(0,0,ink.width,ink.height);strokes.filter(s=>s.page===page).forEach(s=>{ctx.strokeStyle=s.color;ctx.lineWidth=s.width*1.35;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();s.points.forEach((p,i)=>i?ctx.lineTo(p.x*ink.width,p.y*ink.height):ctx.moveTo(p.x*ink.width,p.y*ink.height));ctx.stroke()})}
+ink.addEventListener('pointerdown',e=>{active=true;last={x:e.offsetX/ink.width,y:e.offsetY/ink.height};strokes.push({page,color,width:size,points:[last]});ink.setPointerCapture(e.pointerId)});
+ink.addEventListener('pointermove',e=>{if(!active)return;last={x:e.offsetX/ink.width,y:e.offsetY/ink.height};strokes[strokes.length-1].points.push(last);drawInk()});ink.addEventListener('pointerup',()=>{active=false;persistPdf()});
+win.querySelector('.prev').onclick=()=>{if(page>1){page--;render()}};win.querySelector('.next').onclick=()=>{if(page<pdf.numPages){page++;render()}};win.querySelector('.minus').onclick=()=>{scale=Math.max(.5,scale-.1);render()};win.querySelector('.plus').onclick=()=>{scale=Math.min(2.5,scale+.1);render()};
+pdfjsLib.getDocument({data:Uint8Array.from(atob(data.split(',')[1]),c=>c.charCodeAt(0))}).promise.then(p=>{pdf=p;render();}).catch(()=>{toast('PDF 加载失败，请检查文件')});
+const record={id,name,data,win,get annotations(){return strokes},persist:()=>persistPdf()};function persistPdf(){record.annotations=strokes}
+pdfs.push(record);return record}
+function exportProject(){const project={format:'whiteboard-project',version:1,name:$('boardName').value,canvas:canvas.toJSON(['selectable','evented']),pdfs:pdfs.map(p=>({name:p.name,data:p.data,annotations:p.annotations,left:p.win.style.left,top:p.win.style.top,width:p.win.style.width,height:p.win.style.height}))};const blob=new Blob([JSON.stringify(project)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(project.name||'whiteboard')+'.wboard';a.click();URL.revokeObjectURL(a.href);toast('画板工程已导出')}
+function importProject(file){readFile(file,data=>{try{const p=JSON.parse(data);if(p.format!=='whiteboard-project')throw Error('format');suppress=true;canvas.loadFromJSON(p.canvas,()=>{canvas.renderAll();suppress=false;history=[];historyIndex=-1;saveHistory();$('boardName').value=p.name||'导入的画板';pdfs.forEach(x=>x.win.remove());pdfs=[];(p.pdfs||[]).forEach(x=>{const rec=addPdfWindow(x.data,x.name,x.annotations);Object.assign(rec.win.style,{left:x.left||'18%',top:x.top||'12%',width:x.width||'min(660px,72%)',height:x.height||'min(760px,78%)'})});toast('工程导入成功')})}catch(e){toast('文件格式不正确或工程已损坏')}})}
+$('colors').innerHTML=colors.map(c=>'<button class="swatch '+(c===color?'selected':'')+'" data-color="'+c+'" style="background:'+c+'" title="'+c+'"></button>').join('');
+$('colors').addEventListener('click',e=>{const b=e.target.closest('[data-color]');if(!b)return;color=b.dataset.color;document.querySelectorAll('.swatch').forEach(x=>x.classList.toggle('selected',x===b));setTool(tool)});
+$('customColor').oninput=e=>{color=e.target.value;setTool(tool);document.querySelectorAll('.swatch').forEach(x=>x.classList.remove('selected'))};
+$('brushSize').oninput=e=>{size=+e.target.value;$('sizeValue').textContent=size+' px';setTool(tool)};
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
+$('addImage').onclick=()=>$('imageInput').click();$('imageInput').onchange=e=>{const f=e.target.files[0];if(f)readFile(f,addImageData);e.target.value=''};
+$('addPdf').onclick=()=>$('pdfInput').click();$('pdfInput').onchange=e=>{const f=e.target.files[0];if(f)readFile(f,d=>addPdfWindow(d,f.name));e.target.value=''};
+$('importBoard').onclick=()=>$('projectInput').click();$('projectInput').onchange=e=>{if(e.target.files[0])importProject(e.target.files[0]);e.target.value=''};
+$('exportBoard').onclick=exportProject;
+$('exportPng').onclick=()=>{const prev=canvas.viewportTransform.slice();canvas.setViewportTransform([1,0,0,1,0,0]);const url=canvas.toDataURL({format:'png',multiplier:2});canvas.setViewportTransform(prev);const a=document.createElement('a');a.href=url;a.download=($('boardName').value||'whiteboard')+'.png';a.click()};
+$('undo').onclick=()=>restore(historyIndex-1);$('redo').onclick=()=>restore(historyIndex+1);
+$('clearBoard').onclick=()=>{if(confirm('确定清空当前画布上的所有对象吗？')){canvas.clear();canvas.backgroundColor='#fff';canvas.requestRenderAll();saveHistory()}};
+$('zoomIn').onclick=()=>setZoom(zoom*1.15);$('zoomOut').onclick=()=>setZoom(zoom/1.15);$('zoomReset').onclick=()=>setZoom(1);$('zoomRange').oninput=e=>setZoom(+e.target.value/100);
+canvas.on('path:created',saveHistory);canvas.on('object:modified',saveHistory);canvas.on('object:added',()=>{if(!suppress)saveHistory()});canvas.on('mouse:move',o=>{const p=canvas.getPointer(o.e);$('coords').textContent='X: '+Math.round(p.x)+' Y: '+Math.round(p.y)});
+canvas.on('mouse:down',opt=>{if(tool==='select'||tool==='pen'||tool==='eraser'||space)return;drawing=true;start=canvas.getPointer(opt.e);const common={left:start.x,top:start.y,stroke:color,strokeWidth:size,fill:'rgba(0,0,0,0)',selectable:false,evented:false};if(tool==='line')temp=new fabric.Line([start.x,start.y,start.x,start.y],common);if(tool==='rect')temp=new fabric.Rect({...common,width:0,height:0});if(tool==='circle')temp=new fabric.Ellipse({...common,rx:0,ry:0});if(temp)canvas.add(temp)});
+canvas.on('mouse:move',opt=>{if(!drawing||!temp)return;const p=canvas.getPointer(opt.e);if(tool==='line')temp.set({x2:p.x,y2:p.y});else if(tool==='rect')temp.set({left:Math.min(start.x,p.x),top:Math.min(start.y,p.y),width:Math.abs(p.x-start.x),height:Math.abs(p.y-start.y)});else if(tool==='circle')temp.set({left:Math.min(start.x,p.x),top:Math.min(start.y,p.y),rx:Math.abs(p.x-start.x)/2,ry:Math.abs(p.y-start.y)/2});canvas.requestRenderAll()});
+canvas.on('mouse:up',()=>{if(drawing){drawing=false;if(temp){temp.set({selectable:true,evented:true});temp=null;saveHistory()}}});
+stage.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();setZoom(zoom*(e.deltaY<0?1.08:.92),new fabric.Point(e.offsetX,e.offsetY))}},{passive:false});
+window.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.target.matches('input')){space=true;stage.style.cursor='grab'}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();restore(historyIndex-1)}if((e.ctrlKey||e.metaKey)&&(e.key.toLowerCase()==='y'||e.shiftKey&&e.key.toLowerCase()==='z')){e.preventDefault();restore(historyIndex+1)}});
+window.addEventListener('keyup',e=>{if(e.code==='Space'){space=false;stage.style.cursor='default'}});
+let pan=null;stage.addEventListener('pointerdown',e=>{if(space&&e.target===canvas.upperCanvasEl){pan={x:e.clientX,y:e.clientY,v:canvas.viewportTransform.slice()};stage.setPointerCapture(e.pointerId)}});stage.addEventListener('pointermove',e=>{if(pan){const v=pan.v.slice();v[4]+=e.clientX-pan.x;v[5]+=e.clientY-pan.y;canvas.setViewportTransform(v)}});stage.addEventListener('pointerup',()=>pan=null);
+stage.addEventListener('dragover',e=>e.preventDefault());stage.addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(!f)return;if(f.type.startsWith('image/'))readFile(f,addImageData);else if(f.type==='application/pdf')readFile(f,d=>addPdfWindow(d,f.name))});
+pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+saveHistory();setTool('select');
+})();
+</script></body></html>
