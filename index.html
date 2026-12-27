@@ -34,7 +34,7 @@
   <button class="tool" id="clearBoard"><span class="ico">⌧</span>清空</button>
   <input type="file" id="imageInput" accept="image/*" hidden><input type="file" id="pdfInput" accept="application/pdf" hidden><input type="file" id="projectInput" accept=".wboard,.json,application/json" hidden>
  </aside>
- <main class="stage-wrap" id="stageWrap"><canvas id="board"></canvas><div class="laser-dot" id="laserDot"></div><div class="empty-note" id="emptyNote"><div><div style="font-size:34px">✧</div><b>从这里开始创作</b><br>选择画笔开始绘画，或导入图片 / PDF</div></div>
+ <main class="stage-wrap" id="stageWrap"><canvas id="board"></canvas><div class="laser-dot" id="laserDot"></div><div class="laser-name" id="laserName"></div><div class="laser-dot remote" id="remoteLaserDot"></div><div class="laser-name remote" id="remoteLaserName"></div><div class="empty-note" id="emptyNote"><div><div style="font-size:34px">✧</div><b>从这里开始创作</b><br>选择画笔开始绘画，或导入图片 / PDF</div></div>
   <div class="zoom-controls"><button id="zoomOut">−</button><span class="zoom-label" id="zoomLabel">100%</span><button id="zoomIn">＋</button><button id="zoomReset" title="适应画布">⌂</button></div>
  </main>
  <aside class="rightbar">
