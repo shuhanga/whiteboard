@@ -163,6 +163,15 @@ wss.on('connection', (ws, req, session) => {
       return;
     }
 
+    if (message.type === 'live-viewport') {
+      if (!member.canAnnotate) return;
+      const v = message.viewportTransform;
+      if (!Array.isArray(v) || v.length !== 6 || !v.every(n => typeof n === 'number' && Number.isFinite(n))) return;
+      if (v[0] < 0.25 || v[0] > 3 || v.slice(1).some(n => Math.abs(n) > 10000000)) return;
+      broadcast(room, { type: 'live-viewport', viewportTransform: v }, member);
+      return;
+    }
+
     if (message.type === 'live-pdf-view') {
       if (!member.canAnnotate) return;
       const pdfId = typeof message.pdfId === 'string' ? message.pdfId.slice(0, 100) : '';
