@@ -130,6 +130,17 @@ wss.on('connection', (ws, req, session) => {
     if (!message || typeof message.type !== 'string') return;
     if (message.type === 'ping') return ws.send(JSON.stringify({ type: 'pong', at: Date.now() }));
 
+    if (message.type === 'leave') {
+      if (member.role === 'admin') return ws.send(JSON.stringify({ type: 'error', error: '管理员请使用结束房间' }));
+      room.members.delete(member.id);
+      for (const [token, value] of sessions) if (value.member === member) sessions.delete(token);
+      ws.send(JSON.stringify({ type: 'left' }));
+      sendMembers(room);
+      cleanupRoom(room);
+      ws.close(1000, '成员主动离开');
+      return;
+    }
+
     if (message.type === 'state') {
       if (!member.canAnnotate) return ws.send(JSON.stringify({ type: 'error', error: '当前账号没有批注权限' }));
       const encoded = JSON.stringify(message.state);

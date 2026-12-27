@@ -22,3 +22,5 @@ input[type=range]{width:100%;accent-color:var(--accent)}.range-row{display:flex;
 .laser-dot{position:absolute;width:16px;height:16px;border-radius:50%;background:#ff3030;border:2px solid #fff;box-shadow:0 0 0 3px #ff303055,0 0 18px 7px #ff303088;pointer-events:none;z-index:6;display:none;transform:translate(-50%,-50%)}.empty-note{position:absolute;inset:0;display:grid;place-items:center;color:#a1a9b8;pointer-events:none;text-align:center;line-height:2}.empty-note b{color:#778197}
 @media(max-width:850px){.rightbar{width:205px}.topbar{padding:0 10px;gap:6px}.file-name{width:120px}.btn{padding:8px}.btn .txt{display:none}}
 @media(max-width:620px){.rightbar{display:none}.sidebar{width:62px}.tool{width:48px}.topbar{height:56px}.brand span:last-child{display:none}}
+
+#collabOpen{background:#f5f6ff;color:#4f5fe8;border-color:#dfe3ff}@media(max-width:850px){#collabOpen .txt{display:none}}
