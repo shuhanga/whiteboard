@@ -151,10 +151,23 @@ wss.on('connection', (ws, req, session) => {
       return;
     }
 
+    if (message.type === 'live-object') {
+      if (!member.canAnnotate) return;
+      const id = typeof message.id === 'string' ? message.id.slice(0, 100) : '';
+      if (!id) return;
+      const payload = { type: 'live-object', id };
+      for (const key of ['left', 'top', 'scaleX', 'scaleY', 'angle', 'skewX', 'skewY']) {
+        const value = Number(message[key]);
+        if (Number.isFinite(value)) payload[key] = Math.max(-100000, Math.min(100000, value));
+      }
+      broadcast(room, payload, member);
+      return;
+    }
+
     if (message.type === 'state') {
       if (!member.canAnnotate) return ws.send(JSON.stringify({ type: 'error', error: '当前账号没有批注权限' }));
       const encoded = JSON.stringify(message.state);
-      if (Buffer.byteLength(encoded) > MAX_STATE_BYTES) return ws.send(JSON.stringify({ type: 'error', error: '画布数据超过 8 MB 限制' }));
+      if (Buffer.byteLength(encoded) > MAX_STATE_BYTES) return ws.send(JSON.stringify({ type: 'error', error: '画布数据超过 32 MB 限制' }));
       room.state = message.state;
       room.revision += 1;
       broadcast(room, { type: 'state', state: room.state, revision: room.revision, from: member.id }, member);
