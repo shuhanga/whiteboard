@@ -141,6 +141,16 @@ wss.on('connection', (ws, req, session) => {
       return;
     }
 
+    if (message.type === 'live-stroke') {
+      if (!member.canAnnotate) return;
+      const phase = ['start', 'update', 'end'].includes(message.phase) ? message.phase : null;
+      if (!phase || typeof message.id !== 'string' || message.id.length > 80) return;
+      const points = Array.isArray(message.points) ? message.points.slice(0, 500) : [];
+      const payload = { type: 'live-stroke', phase, id: message.id, color: String(message.color || '#202637').slice(0, 32), width: Math.max(1, Math.min(40, Number(message.width) || 4)), points, from: member.id };
+      broadcast(room, payload, member);
+      return;
+    }
+
     if (message.type === 'state') {
       if (!member.canAnnotate) return ws.send(JSON.stringify({ type: 'error', error: '当前账号没有批注权限' }));
       const encoded = JSON.stringify(message.state);
