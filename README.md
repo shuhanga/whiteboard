@@ -11,6 +11,18 @@
 - 导出 / 导入完整 `.wboard` 工程
 - 导出画布 PNG
 
+## 项目结构
+```text
+whiteboard/
+├── index.html          # 页面结构
+├── css/
+│   └── style.css       # 界面样式与响应式布局
+├── js/
+│   └── app.js          # 画板核心、工具交互、导入导出与 PDF 批注
+├── README.md
+└── LICENSE
+```
+
 ## 使用
 直接用现代浏览器打开 `index.html`，也可以通过 GitHub Pages 发布。
 需要联网加载 Fabric.js 和 PDF.js CDN 资源。
