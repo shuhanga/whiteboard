@@ -163,6 +163,18 @@ wss.on('connection', (ws, req, session) => {
       return;
     }
 
+    if (message.type === 'live-laser') {
+      if (!member.canAnnotate) return;
+      if (message.visible === false) {
+        broadcast(room, { type: 'live-laser', visible: false, from: member.id }, member);
+        return;
+      }
+      const x = Number(message.x), y = Number(message.y);
+      if (!Number.isFinite(x) || !Number.isFinite(y) || Math.abs(x) > 10000000 || Math.abs(y) > 10000000) return;
+      broadcast(room, { type: 'live-laser', visible: true, x, y, name: member.name, from: member.id }, member);
+      return;
+    }
+
     if (message.type === 'live-viewport') {
       if (!member.canAnnotate) return;
       const v = message.viewportTransform;
