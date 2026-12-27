@@ -151,6 +151,18 @@ wss.on('connection', (ws, req, session) => {
       return;
     }
 
+    if (message.type === 'live-pdf-stroke') {
+      if (!member.canAnnotate) return;
+      const pdfId = typeof message.pdfId === 'string' ? message.pdfId.slice(0, 100) : '';
+      const id = typeof message.id === 'string' ? message.id.slice(0, 100) : '';
+      const phase = ['start', 'update', 'end'].includes(message.phase) ? message.phase : null;
+      if (!pdfId || !id || !phase) return;
+      const points = Array.isArray(message.points) ? message.points.slice(0, 250) : [];
+      const payload = { type: 'live-pdf-stroke', pdfId, id, phase, page: Math.max(1, Math.min(100000, Number(message.page) || 1)), color: String(message.color || '#202637').slice(0, 32), width: Math.max(1, Math.min(40, Number(message.width) || 4)), points };
+      broadcast(room, payload, member);
+      return;
+    }
+
     if (message.type === 'live-object') {
       if (!member.canAnnotate) return;
       const id = typeof message.id === 'string' ? message.id.slice(0, 100) : '';
