@@ -9,7 +9,7 @@ const PORT = Number(process.env.PORT || 3100);
 const HOST = process.env.HOST || '127.0.0.1';
 const ORIGIN_ALLOWLIST = (process.env.ORIGIN_ALLOWLIST || '').split(',').map(s => s.trim()).filter(Boolean);
 const MAX_MEMBERS = Number(process.env.MAX_MEMBERS || 30);
-const MAX_STATE_BYTES = 8 * 1024 * 1024;
+const MAX_STATE_BYTES = 32 * 1024 * 1024;
 const ROOM_TTL = 2 * 60 * 60 * 1000;
 const rooms = new Map();
 const sessions = new Map();
