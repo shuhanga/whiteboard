@@ -17,7 +17,7 @@ function restore(i){if(i<0||i>=history.length)return;historyIndex=i;suppress=tru
 window.whiteboardCollabBridge={
  onChange(fn){collabChangeHandler=fn},
  onLiveStroke(fn){collabLiveHandler=fn},
- setReadOnly(value){document.body.classList.toggle('collab-readonly',!!value);canvas.selection=!value&&tool==='select';canvas.forEachObject(o=>{if(o.__collabOriginalSelectable===undefined)o.__collabOriginalSelectable=o.selectable;if(o.__collabOriginalEvented===undefined)o.__collabOriginalEvented=o.evented;o.selectable=value?false:o.__collabOriginalSelectable;o.evented=value?false:o.__collabOriginalEvented});canvas.requestRenderAll()},
+ setReadOnly(value){document.body.classList.toggle('collab-readonly',!!value);canvas.selection=!value&&tool==='select';canvas.requestRenderAll()},
  renderLiveStroke(data){
   const key=String(data.from||'')+':'+String(data.id||'');
   if(data.phase==='end'){const old=livePreviews.get(key);if(old){suppress=true;canvas.remove(old);suppress=false;livePreviews.delete(key);canvas.requestRenderAll()}return}
