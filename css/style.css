@@ -24,3 +24,5 @@ input[type=range]{width:100%;accent-color:var(--accent)}.range-row{display:flex;
 @media(max-width:620px){.rightbar{display:none}.sidebar{width:62px}.tool{width:48px}.topbar{height:56px}.brand span:last-child{display:none}}
 
 #collabOpen{background:#f5f6ff;color:#4f5fe8;border-color:#dfe3ff}@media(max-width:850px){#collabOpen .txt{display:none}}
+
+.laser-name{position:absolute;display:none;z-index:7;pointer-events:none;background:#202637;color:#fff;border-radius:6px;padding:3px 7px;font-size:11px;line-height:1.4;white-space:nowrap;box-shadow:0 2px 8px #17203333}.laser-dot.remote{background:#ff3030}.laser-name.remote{background:#202637}
